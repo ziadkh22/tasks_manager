@@ -2,6 +2,7 @@
 
 const taskForm = document.getElementById("task-form")
 const taskInput = document.getElementById("task-input")
+const taskSubmitButton = document.getElementById("task-submit-btn")
 const taskList = document.getElementById("task-list")
 const filterAll = document.getElementById("filter-all")
 const filterCompleted = document.getElementById("filter-completed")
@@ -10,6 +11,7 @@ const filterPending = document.getElementById("filter-pending")
 // Local Storage
 
 let tasks = JSON.parse(localStorage.getItem('tasks')) || []
+let editingTaskId = null
 
 function savetolocalstorage() {
     localStorage.setItem("tasks", JSON.stringify(tasks))
@@ -30,6 +32,25 @@ function addtask(description) {
 
 }
 
+// Edit task 
+
+function edittask(taskid) {
+
+    const task = tasks.find(task => task.id === taskid)
+    if (!task) return
+
+    editingTaskId = taskid
+    taskInput.value = task.description
+    taskSubmitButton.textContent = "Edit Task"
+    taskInput.focus()
+
+}
+
+function resetForm() {
+    editingTaskId = null
+    taskInput.value = ""
+    taskSubmitButton.textContent = "Add Task"
+}
 // Delete task
 
 function deletetask(taskid) {
@@ -75,27 +96,38 @@ function renderTasks(filter = "all") {
                     Toggle
                 </button>
 
+                <button class="edit-btn" onclick="edittask(${task.id})">
+                    Edit
+                </button>
+
                 <button class="delete-btn" onclick="deletetask(${task.id})">
                     Delete
                 </button>
+
             </div>
-        
         `
         taskList.appendChild(taskelement);
     });
 
 }
 
-// ضيف التاسك في الصفحة
-
-
 // Task form event
 taskForm.addEventListener('submit', function (event) {
     event.preventDefault() // prevent default auto refresh after each submit
     const taskdescription = taskInput.value.trim() // trim : remove spaces at the end of the text
-    if (taskdescription) {
+    if (!taskdescription) return
+
+    if (editingTaskId !== null) {
+        const task = tasks.find(task => task.id === editingTaskId)
+        if (task) {
+            task.description = taskdescription
+            savetolocalstorage()
+            renderTasks()
+        }
+        resetForm()
+    } else {
         addtask(taskdescription)
-        taskInput.value = ""
+        resetForm()
     }
 })
 // filters
