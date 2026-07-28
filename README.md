@@ -10,6 +10,7 @@ A simple and responsive **Task Manager** web application built with **HTML, CSS,
 - 🔍 Filter tasks (All, Completed, Pending)
 - 💾 Persistent storage using Local Storage
 - 📱 Responsive and modern user interface
+- ✏️ Editing Task Titles
 
 ## 🛠️ Technologies Used
 
